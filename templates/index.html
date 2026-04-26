@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Quiz System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 30px; }
+        .container { max-width: 750px; margin: auto; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 25px; }
+        .question {
+            background: white; padding: 20px; margin: 15px 0;
+            border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .question p { font-weight: bold; margin-bottom: 12px; color: #2c3e50; }
+        label { display: block; padding: 8px; cursor: pointer; border-radius: 5px; }
+        label:hover { background: #ecf0f1; }
+        input[type=radio] { margin-right: 8px; }
+        .btn {
+            display: block; width: 100%; padding: 15px;
+            background: #27ae60; color: white; border: none;
+            border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 20px;
+        }
+        .btn:hover { background: #219a52; }
+        #result {
+            display: none; margin-top: 25px; padding: 25px;
+            background: white; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center;
+        }
+        .score-big { font-size: 48px; font-weight: bold; color: #27ae60; }
+        .pass { color: #27ae60; font-size: 22px; }
+        .fail { color: #e74c3c; font-size: 22px; }
+        .correct { background: #d5f5e3 !important; }
+        .wrong { background: #fadbd8 !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Online Quiz System</h1>
+        <p class="subtitle">Topic: DevOps & CI/CD Tools</p>
+
+        <div id="quizSection">
+            {% for q in questions %}
+            <div class="question" id="qblock{{ q.id }}">
+                <p>Q{{ q.id }}. {{ q.question }}</p>
+                {% for option in q.options %}
+                <label>
+                    <input type="radio" name="q{{ q.id }}" value="{{ option[0] }}">
+                    {{ option }}
+                </label>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            <button class="btn" onclick="submitQuiz()">✅ Submit Quiz</button>
+        </div>
+
+        <div id="result">
+            <div class="score-big" id="scoreText"></div>
+            <p id="percentage"></p>
+            <p id="verdict"></p>
+        </div>
+    </div>
+
+    <script>
+        function submitQuiz() {
+            let answers = {};
+            let allAnswered = true;
+
+            for (let i = 1; i <= 5; i++) {
+                let selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) { allAnswered = false; break; }
+                answers[i] = selected.value;
+            }
+
+            if (!allAnswered) {
+                alert('Please answer all questions before submitting!');
+                return;
+            }
+
+            fetch('/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(answers)
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('scoreText').textContent = `${data.score} / ${data.total}`;
+                document.getElementById('percentage').textContent = `Percentage: ${data.percentage}%`;
+                document.getElementById('verdict').className = data.percentage >= 60 ? 'pass' : 'fail';
+                document.getElementById('verdict').textContent = data.percentage >= 60 ? '🎉 Congratulations! You Passed!' : '❌ You Failed. Try Again!';
+
+                data.results.forEach(r => {
+                    let block = document.getElementById(`qblock${r.id}`);
+                    block.className = 'question ' + (r.correct ? 'correct' : 'wrong');
+                });
+
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+            });
+        }
+    </script>
+</body>
+</html>
