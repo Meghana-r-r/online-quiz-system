@@ -13,31 +13,31 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 echo 'Installing Python packages...'
-                sh 'pip install -r requirements.txt'
+                bat 'pip install -r requirements.txt'
             }
         }
 
         stage('Run Tests') {
             steps {
                 echo 'Running unit tests...'
-                sh 'python -m pytest test_app.py -v'
+                bat 'python -m pytest test_app.py -v'
             }
         }
 
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker build -t online-quiz-system:latest .'
+                bat 'docker build -t online-quiz-system:latest .'
             }
         }
 
         stage('Run Docker Container') {
             steps {
                 echo 'Stopping old container if exists...'
-                sh 'docker stop quiz-container || true'
-                sh 'docker rm quiz-container || true'
+                bat 'docker stop quiz-container || true'
+                bat 'docker rm quiz-container || true'
                 echo 'Starting new container...'
-                sh 'docker run -d -p 5000:5000 --name quiz-container online-quiz-system:latest'
+                bat 'docker run -d -p 5000:5000 --name quiz-container online-quiz-system:latest'
             }
         }
     }
