@@ -32,14 +32,14 @@ pipeline {
         }
 
         stage('Run Docker Container') {
-            steps {
-                echo 'Stopping old container if exists...'
-                bat 'docker stop quiz-container || true'
-                bat 'docker rm quiz-container || true'
-                echo 'Starting new container...'
-                bat 'docker run -d -p 5000:5000 --name quiz-container online-quiz-system:latest'
-            }
-        }
+    steps {
+        echo 'Stopping old container if exists...'
+        bat 'docker stop quiz-container & exit 0'
+        bat 'docker rm quiz-container & exit 0'
+        echo 'Starting new container...'
+        bat 'docker run -d -p 5000:5000 --name quiz-container online-quiz-system:latest'
+    }
+}
     }
 
     post {
