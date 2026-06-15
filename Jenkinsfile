@@ -31,21 +31,25 @@ pipeline {
             }
         }
 
-        stage('Run Docker Container') {
-    steps {
-        echo 'Stopping old container if exists...'
-        bat 'docker stop quiz-container & exit 0'
-        bat 'docker rm quiz-container & exit 0'
-        echo 'Starting new container...'
-        bat 'docker run -d -p 5000:5000 --name quiz-container online-quiz-system:latest'
-    }
-}
+        stage('Deploy Container') {
+            steps {
+                echo 'Removing old container if it exists...'
+
+                bat 'docker rm -f quiz-container >nul 2>&1'
+
+                echo 'Starting new container on port 5001...'
+
+                bat 'docker run -d --restart always --name quiz-container -p 5001:5000 online-quiz-system:latest'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Pipeline completed! Quiz app is running on port 5000'
+            echo 'Pipeline completed successfully!'
+            echo 'Quiz app is running at http://localhost:5001'
         }
+
         failure {
             echo 'Pipeline failed. Check the logs above.'
         }
